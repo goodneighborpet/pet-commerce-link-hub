@@ -99,7 +99,34 @@ cd pet-commerce-link-hub
 
 直接用瀏覽器開啟 `index.html`，或使用 VS Code Live Server 預覽。
 
-## 常用調整
+## Web Hub APP（PWA）
+
+只有 `index.html` 提供 APP 安裝 CTA 與首次造訪提示。所有安裝使用同一份
+`manifest.webmanifest`，啟動後進入 Web Hub 首頁；`guides/brands/` 沒有安裝 UI，
+也沒有獨立 APP。APP 圖示由 `assets/images/brand/good_neighbor_pet_store_logo.png` 縮放產生。
+
+- 首次進入首頁約 1.6 秒後顯示安裝提示；關閉後不再自動提醒，可用右下角「安裝 APP」再次開啟。
+- 支援原生安裝的瀏覽器需點擊按鈕才會出現系統確認；iPhone／iPad、APP 內建瀏覽器與其他瀏覽器顯示對應操作說明。
+- 以獨立 APP 模式啟動時隱藏 CTA；目前瀏覽器收到安裝完成事件後也會隱藏。一般瀏覽器分頁無法在所有平台可靠辨識既有安裝。
+- 首頁基本資源會預先快取；Service Worker 啟用後瀏覽過的指南與本機圖片可離線使用。未快取頁面顯示 `offline.html`。外部字型、賣場與下單需要連線。
+- 首次提示記錄存在此站路徑專用的 localStorage；清除網站資料後會再次提示。瀏覽器封鎖儲存時僅能在當頁記住。
+
+PWA 必須透過 HTTPS 或 `http://localhost`／`http://127.0.0.1` 測試，直接開啟 HTML 檔案不會啟用。
+本機可執行 `python -m http.server 8000`，再開啟 `http://localhost:8000/`。
+GitHub Pages 的 `/pet-commerce-link-hub/` 子路徑已使用相對網址支援。
+
+每次發布修改後，請遞增 `sw.js` 的 `VERSION`（例如 `v1` → `v2`）。新版本先完成快取，
+等舊版分頁與 APP 全部關閉後再啟用，避免混用資源；只清除此專案的舊快取。
+連線時頁面與資源優先取用網路，因此一般重新整理也能取得最新內容。
+
+驗收：用全新瀏覽器設定檔開啟首頁，確認提示、關閉／重訪、CTA、安裝與 APP 啟動首頁；
+瀏覽指南後切換離線，確認首頁、已看指南及未快取頁面的離線提示。
+另以實際 iPhone／Android 驗證加入主畫面流程。
+
+`scripts/test-pwa.mjs` 提供無額外套件的 Chrome 自動驗證（Node.js 22+）；啟動方式見檔案開頭。
+請使用獨立測試設定檔與本機網址，測試會清除此本機來源的網站資料。
+
+## 常用調整項目
 
 ### 1) 修改品牌或分類連結
 
