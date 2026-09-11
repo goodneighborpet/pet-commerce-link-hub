@@ -2,6 +2,7 @@
   'use strict';
   const base = new URL('../../', document.currentScript.src);
   const key = `good-neighbor-pwa:${base.pathname}:seen`;
+  const compact = window.matchMedia('(max-width: 768px), (max-height: 500px) and (pointer: coarse)');
   const standalone = window.matchMedia('(display-mode: standalone)');
   let installed = standalone.matches || navigator.standalone === true;
   let installEvent = null;
@@ -49,6 +50,7 @@
   function renderHelp() {
     primary.hidden = !installEvent;
     help.hidden = Boolean(installEvent);
+    dialog.querySelector('.pwa-help-details').hidden = Boolean(installEvent);
     if (installEvent) return;
     const ua = navigator.userAgent;
     const ios = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -92,14 +94,30 @@
     dialog.className = 'pwa-dialog';
     dialog.setAttribute('aria-labelledby', 'pwa-install-title');
     dialog.setAttribute('aria-describedby', 'pwa-install-description');
-    dialog.innerHTML = `<img class="pwa-logo" width="76" height="76" alt="好厝邊寵物用品店"><p class="pwa-eyebrow">好厝邊・毛孩的日常補給站</p><h2 class="pwa-title" id="pwa-install-title">把好厝邊，放進主畫面</h2><p class="pwa-copy" id="pwa-install-description">安裝好厝邊 APP，下次輕點圖示，就能查看品牌指南、找到毛孩的日常所需。</p><p class="pwa-offer">賣貨便熟客價：同款一般商品比蝦皮平常售價<strong>省 5%</strong>，不用領券直接省。</p><p class="pwa-offer-terms">* 不含即期、出清及蝦皮平台補貼活動，實際售價以商品頁為準。</p><div class="pwa-benefits"><span>免費安裝</span><span>一鍵開啟</span></div><div class="pwa-help"></div><div class="pwa-actions"><button class="pwa-button pwa-install" type="button">安裝 APP，下次回購更方便</button><button class="pwa-button pwa-secondary pwa-dismiss" type="button" autofocus>先逛逛</button></div><p class="pwa-note">關閉後不再自動提醒，可隨時點「安裝 APP」查看。前往賣場與下單仍需網路。</p>`;
+    dialog.innerHTML = `
+      <div class="pwa-topbar"><span>好厝邊寵物用品店</span><button class="pwa-button pwa-secondary pwa-close" type="button" aria-label="關閉安裝說明" autofocus>×</button></div>
+      <img class="pwa-logo pwa-desktop" width="76" height="76" alt="好厝邊寵物用品店">
+      <p class="pwa-eyebrow pwa-desktop">好厝邊・毛孩的日常補給站</p>
+      <h2 class="pwa-title" id="pwa-install-title"><span class="pwa-desktop">把好厝邊，放進主畫面</span><span class="pwa-mobile">加入主畫面，回購更方便</span></h2>
+      <p class="pwa-copy" id="pwa-install-description"><span class="pwa-desktop">安裝好厝邊 APP，下次輕點圖示，就能查看品牌指南、找到毛孩的日常所需。</span><span class="pwa-mobile">免費安裝，下次一點就到；不安裝也能購物。</span></p>
+      <div class="pwa-platform"><strong><span aria-hidden="true">🛒</span> 7-ELEVEN 賣貨便</strong><p>商品選購、購物車與結帳<br>皆前往 7-ELEVEN 賣貨便平台操作</p></div>
+      <p class="pwa-offer"><span class="pwa-desktop">賣貨便熟客價：</span>同款一般商品比蝦皮平常售價<strong>省 5%</strong><span class="pwa-desktop">，不用領券直接省。</span><span class="pwa-mobile">，免領券。</span></p>
+      <p class="pwa-offer-terms">* 不含即期、出清及蝦皮平台補貼活動，實際售價以商品頁為準。</p>
+      <div class="pwa-benefits pwa-desktop"><span>免費安裝</span><span>一鍵開啟</span></div>
+      <details class="pwa-help-details"><summary>查看安裝方式</summary><div class="pwa-help"></div></details>
+      <div class="pwa-actions"><button class="pwa-button pwa-install" type="button">安裝 APP</button><button class="pwa-button pwa-secondary pwa-dismiss" type="button">暫不安裝，先逛逛</button></div>
+      <p class="pwa-note pwa-desktop">關閉後不再自動提醒，可隨時點「安裝 APP」查看。前往賣場與下單仍需網路。</p>`;
     dialog.querySelector('.pwa-logo').src = new URL('assets/icons/pwa-192.png', base).href;
     document.body.append(ui, dialog);
     launcher = ui.querySelector('.pwa-launcher');
     status = ui.querySelector('.pwa-status');
     primary = dialog.querySelector('.pwa-install');
     help = dialog.querySelector('.pwa-help');
+    const syncHelp = () => { dialog.querySelector('.pwa-help-details').open = !compact.matches; };
+    syncHelp();
+    compact.addEventListener('change', syncHelp);
     launcher.addEventListener('click', openDialog);
+    dialog.querySelector('.pwa-close').addEventListener('click', () => dialog.close());
     dialog.querySelector('.pwa-dismiss').addEventListener('click', () => dialog.close());
     dialog.addEventListener('close', () => { if (previousFocus?.isConnected) previousFocus.focus({ preventScroll: true }); });
     primary.addEventListener('click', async () => {

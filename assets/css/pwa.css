@@ -83,3 +83,33 @@ body.pwa-has-launcher { padding-bottom: calc(80px + env(safe-area-inset-bottom))
   .pwa-dialog .pwa-title { font-size: 22px; }
 }
 @media (display-mode: standalone) { .pwa-launcher { display: none !important; } body.pwa-has-launcher { padding-bottom: 0; } }
+
+/* Install dialog only: preserve the homepage and designed banner geometry. */
+.pwa-dialog .pwa-topbar { position: sticky; top: -28px; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 12px; background: #fff; margin-bottom: 12px; font-size: 13px; }
+.pwa-dialog .pwa-close { width: 44px; min-height: 44px; padding: 0; flex-shrink: 0; font-size: 26px; }
+.pwa-dialog .pwa-mobile { display: none; }
+.pwa-dialog .pwa-platform { padding: 12px 16px; margin-bottom: 16px; border: 1px solid #bad8ca; border-left: 5px solid #007f48; border-radius: 12px; background: #f2faf5; }
+.pwa-dialog .pwa-platform strong { display: block; color: #006c3e; font-size: 20px; }
+.pwa-dialog .pwa-platform p { margin: 4px 0 0; color: #365447; font-size: 14px; }
+.pwa-dialog .pwa-help-details { margin-bottom: 16px; }
+.pwa-dialog .pwa-help-details summary { cursor: pointer; color: #0d597c; min-height: 44px; padding: 8px 0; font-weight: 700; }
+.pwa-dialog .pwa-help-details summary:focus-visible { outline: 3px solid #d85a16; outline-offset: 2px; }
+.pwa-dialog .pwa-help { margin: 0; }
+@media (max-width: 768px), (max-height: 500px) and (pointer: coarse) {
+  .pwa-dialog { width: min(400px, calc(100% - 24px)); margin: auto auto max(12px, env(safe-area-inset-bottom)); padding: 16px; border-radius: 22px; }
+  .pwa-dialog .pwa-topbar { top: -16px; margin-bottom: 8px; }
+  .pwa-dialog .pwa-desktop { display: none; }
+  .pwa-dialog .pwa-mobile { display: inline; }
+  .pwa-dialog .pwa-title { font-size: 20px; margin-bottom: 8px; }
+  .pwa-dialog .pwa-copy { font-size: 14px; margin-bottom: 12px; }
+  .pwa-dialog .pwa-platform { padding: 10px 12px; margin-bottom: 8px; }
+  .pwa-dialog .pwa-platform strong { font-size: 18px; }
+  .pwa-dialog .pwa-platform p { font-size: 13px; }
+  .pwa-dialog .pwa-offer { font-size: 14px; margin-bottom: 4px; }
+  .pwa-dialog .pwa-offer-terms { margin-bottom: 10px; }
+  .pwa-dialog .pwa-help-details { margin-bottom: 8px; }
+  .pwa-dialog .pwa-actions { flex-direction: row; gap: 8px; }
+  .pwa-dialog .pwa-actions .pwa-button { flex: 1; min-width: 0; }
+  .pwa-dialog .pwa-button { padding: 9px 14px; }
+  .pwa-dialog .pwa-close { padding: 0; }
+}

@@ -45,11 +45,15 @@ try {
   await send('Page.enable');
   await send('Network.enable');
   await send('Emulation.setEmulatedMedia', { features: [] });
+  await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false });
   await send('Storage.clearDataForOrigin', { origin: new URL(base).origin, storageTypes: 'all' });
   await navigate();
-  await until('document.querySelector(".pwa-dialog")?.open');
+  await until('Boolean(document.querySelector(".pwa-dialog"))');
+  await delay(2200);
+  assert.equal(await evaluate('document.querySelector(".pwa-dialog").open'), true);
+  assert.equal(await evaluate('getComputedStyle(document.querySelector(".pwa-logo")).display !== "none"'), true);
   await until('Boolean(navigator.serviceWorker.controller)');
-  assert.equal(await evaluate('document.activeElement.classList.contains("pwa-dismiss")'), true);
+  assert.equal(await evaluate('document.activeElement.classList.contains("pwa-close")'), true);
   const manifest = await send('Page.getAppManifest');
   assert.equal(manifest.errors.length, 0, JSON.stringify(manifest.errors));
   assert.equal(JSON.parse(manifest.data).start_url, './');
@@ -63,18 +67,32 @@ try {
   await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
   assert.equal(await evaluate('document.querySelector(".pwa-dialog").open'), false);
   assert.equal(await evaluate('document.activeElement.classList.contains("pwa-launcher")'), true);
+  await evaluate('document.querySelector(".pwa-launcher").click(); document.querySelector(".pwa-close").click()');
+  assert.equal(await evaluate('document.querySelector(".pwa-dialog").open'), false);
   console.log('PASS manifest, Chrome installability, first visit, repeat visit, CTA, Escape and focus restoration');
 
   await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
   await send('Network.setUserAgentOverride', { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1' });
   await navigate();
   await evaluate('document.querySelector(".pwa-launcher").click()');
+  assert.equal(await evaluate('document.querySelector(".pwa-help-details").open'), false);
+  assert.equal(await evaluate('getComputedStyle(document.querySelector(".pwa-logo")).display'), 'none');
   // Headless Chrome may still expose its native event under an iOS UA; consume it with a simulated dismissal.
   await evaluate(`(() => { const event = new Event('beforeinstallprompt'); event.prompt = async () => {}; event.userChoice = Promise.resolve({ outcome: 'dismissed' }); dispatchEvent(event); document.querySelector('.pwa-install').click(); })()`);
   await until('!document.querySelector(".pwa-help").hidden');
   assert.match(await evaluate('document.querySelector(".pwa-help").textContent'), /Safari/);
   assert.equal(await evaluate('document.documentElement.scrollWidth <= innerWidth'), true);
   assert.equal(await evaluate('document.querySelector(".pwa-dialog").getBoundingClientRect().bottom <= innerHeight'), true);
+  for (const [width, height] of [[320, 568], [375, 667], [390, 844], [844, 390]]) {
+    await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: true });
+    assert.equal(await evaluate(`(() => {
+      const button = document.querySelector('.pwa-close');
+      const r = button.getBoundingClientRect();
+      return r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth;
+    })()`), true, `Close button visible at ${width}x${height}`);
+    assert.equal(await evaluate('document.querySelector(".pwa-dialog").scrollWidth <= document.querySelector(".pwa-dialog").clientWidth'), true);
+  }
+  await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
   if (process.env.PWA_SCREENSHOT) {
     const shot = await send('Page.captureScreenshot', { format: 'png' });
     await writeFile(process.env.PWA_SCREENSHOT, Buffer.from(shot.data, 'base64'));

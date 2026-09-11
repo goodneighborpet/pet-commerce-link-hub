@@ -1,5 +1,5 @@
 /* Increment VERSION whenever deployed HTML, scripts, styles or icons change. */
-const VERSION = 'v6';
+const VERSION = 'v12';
 const BASE = new URL('./', self.location.href);
 const PREFIX = `good-neighbor:${BASE.pathname}:`;
 const CACHE = `${PREFIX}${VERSION}`;
