@@ -10,7 +10,7 @@
 - 建議圖片尺寸：`1200 x 700 px`
 - 建議比例：約 `1.71:1`
 - 顯示區域：最大約 `587 x 341 px`
-- 檔名格式：`banner-{編號}-desktop.png`
+- 檔名格式：`banner-{編號}-desktop.webp`
 - 桌面版圖片為必要檔案；系統會先確認它存在，再載入其他裝置版本
 
 ### 平板版
@@ -19,7 +19,7 @@
 - 建議圖片尺寸：`1200 x 570 px`
 - 顯示比例：固定 `2.1:1`，由 CSS 的 `aspect-ratio` 鎖定
 - 顯示區域：容器全寬，並依寬度等比縮放
-- 檔名格式：`banner-{編號}-tablet.png`
+- 檔名格式：`banner-{編號}-tablet.webp`
 - 平板版圖片為選用；未提供時會自動使用桌面版圖片
 
 ### 手機版
@@ -28,13 +28,13 @@
 - 建議圖片尺寸：`750 x 420 px`
 - 建議比例：約 `1.79:1`
 - 顯示區域：容器全寬；常見約 `343-398 x 192-223 px`
-- 檔名格式：`banner-{編號}-mobile.png`
+- 檔名格式：`banner-{編號}-mobile.webp`
 - 未提供手機版圖片時會自動使用桌面版圖片
 
 ## 圖片格式與載入順序
 
-- 支援 PNG 與 JPG
-- 系統會優先載入 `.png`，找不到時再嘗試 `.jpg`
+- 支援 WebP、PNG 與 JPG
+- 系統會優先載入 `.webp`，失敗時依序嘗試 `.png`、`.jpg`
 - 同一張 Banner 的桌面、平板與手機圖片應使用相同格式
 - 每一張 Banner 至少需要桌面版圖片
 - 圖片載入失敗時，會顯示預設漸層背景與文字內容
@@ -43,20 +43,23 @@
 
 ```text
 assets/images/banners/
-├── banner-1-desktop.png
-├── banner-1-tablet.png
-├── banner-1-mobile.png
-├── banner-2-desktop.png
-├── banner-2-tablet.png
-├── banner-2-mobile.png
+├── banner-1-desktop.webp
+├── banner-1-tablet.webp
+├── banner-1-mobile.webp
+├── banner-2-desktop.webp
+├── banner-2-tablet.webp
+├── banner-2-mobile.webp
+├── banner-3-desktop.webp
+├── banner-3-tablet.webp
+├── banner-3-mobile.webp
 └── README.md
 ```
 
 平板版為選用檔案，因此也可以只準備桌面版與手機版：
 
 ```text
-banner-1-desktop.jpg
-banner-1-mobile.jpg
+banner-1-desktop.webp
+banner-1-mobile.webp
 ```
 
 ## 構圖與裁切

@@ -78,15 +78,15 @@ function initBannerCarousel() {
 
   /**
    * 載入 Banner 圖片（桌面版、平板版與手機版）
-   * 支援 PNG 和 JPG 雙格式，優先載入 PNG；平板圖片缺漏時自動 fallback 回桌面版
+   * 優先載入 WebP，其次是 PNG、JPG；裝置專用圖片缺漏時使用桌面版
    */
   function loadBannerImages() {
     slides.forEach((slide, index) => {
       const bannerIndex = index + 1;
-      const formats = ['png', 'jpg'];
+      const formats = ['webp', 'png', 'jpg'];
       let imageLoaded = false;
 
-      // 嘗試載入圖片（優先 PNG，再 JPG）
+      // 依格式優先順序嘗試載入圖片
       function tryLoadImage(formatIndex = 0) {
         if (formatIndex >= formats.length) {
           // 所有格式都失敗，顯示文字內容

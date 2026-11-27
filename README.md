@@ -78,7 +78,7 @@ pet-commerce-link-hub/
 │   └── images/
 │       ├── banners/
 │       │   ├── README.md
-│       │   └── banner-*.(png|jpg)
+│       │   └── banner-*.webp
 │       ├── logos/
 │       │   ├── royal-canin.png
 │       │   ├── farmina.png
